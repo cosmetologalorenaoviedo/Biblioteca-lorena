@@ -4,6 +4,8 @@ import { db } from "@/lib/supabase";
 import { Portada } from "@/components/TarjetaEbook";
 import BotonDescarga from "./BotonDescarga";
 import Salir from "./Salir";
+import EstadoVacio from "@/components/EstadoVacio";
+import { esAdminEmail } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mis ebooks" };
@@ -23,10 +25,17 @@ export default async function MisEbooks() {
       <div className="contenedor">
         <div className="cabecera-sec">
           <div><p className="eyebrow">{u.email}</p><h1 style={{ fontSize: "clamp(2rem,5vw,2.8rem)" }}>Mis ebooks</h1></div>
-          <Salir />
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {esAdminEmail(u.email) && <Link href="/admin" className="btn chico">Ir al panel</Link>}
+            <Salir />
+          </div>
         </div>
         {!lista.length ? (
-          <div className="vacio"><p>Todavía no tenés ebooks habilitados con este correo.</p><Link className="btn" href="/biblioteca">Ver la biblioteca</Link></div>
+          <EstadoVacio
+            titulo="Tu biblioteca personal está vacía"
+            texto="Cuando se confirme tu compra, tus ebooks aparecen acá para leerlos o descargarlos. Si ya pagaste por transferencia, puede demorar hasta que verifiquemos el depósito."
+            accion={{ href: "/biblioteca", texto: "Ver la biblioteca" }}
+          />
         ) : (
           <div className="grilla">
             {lista.map((a) => (
@@ -34,7 +43,7 @@ export default async function MisEbooks() {
                 <div className="tapa"><Portada e={a.ebooks} /></div>
                 <div className="cuerpo">
                   <h3>{a.ebooks.titulo}</h3>
-                  <Link href={`/leer/${a.ebook_id}`} className="btn chico" style={{ marginTop: "auto" }}>Leer en la plataforma</Link>
+                  <Link href={`/leer/${a.ebook_id}`} className="btn chico" style={{ marginTop: "auto" }}>Leer ahora</Link>
                   {a.ebooks.permitir_descarga && <BotonDescarga ebookId={a.ebook_id} />}
                 </div>
               </div>

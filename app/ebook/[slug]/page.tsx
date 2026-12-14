@@ -16,14 +16,14 @@ export default async function Detalle({ params }: { params: Promise<{ slug: stri
   const e = await ebookPorSlug((await params).slug);
   if (!e) notFound();
   return (
-    <div className="contenedor detalle">
+    <div className="contenedor detalle con-compra-fija">
       <div className="tapa-g"><Portada e={e} /></div>
       <div>
-        <Link href="/biblioteca" className="cat">← Biblioteca{e.categorias?.nombre ? ` · ${e.categorias.nombre}` : ""}</Link>
+        <Link href={e.categorias?.slug ? `/biblioteca?cat=${e.categorias.slug}` : "/biblioteca"} className="volver">← {e.categorias?.nombre ?? "Biblioteca"}</Link>
         <h1 style={{ fontSize: "clamp(2rem,5vw,3.2rem)", marginTop: 12 }}>{e.titulo}</h1>
         {e.subtitulo && <p style={{ fontSize: "1.15rem" }}>{e.subtitulo}</p>}
         <div className="precio-g">{gs(e.precio)}</div>
-        <div className="compra">
+        <div className="compra" id="comprar">
           <BotonAgregar item={{ id: e.id, slug: e.slug, titulo: e.titulo, precio: e.precio, portada_url: e.portada_url }} />
           {e.muestra_path && <Link href={`/ebook/${e.slug}/muestra`} className="btn sec">Ver una muestra</Link>}
         </div>
@@ -39,6 +39,10 @@ export default async function Detalle({ params }: { params: Promise<{ slug: stri
           <><h3 style={{ marginTop: 28 }}>Temario completo</h3><ol className="temario">{e.temario.map((t, i) => <li key={i}>{t}</li>)}</ol></>
         )}
         <p className="aviso" style={{ marginTop: 28 }}>Material de uso personal. Tu copia incluirá tu nombre y correo como licencia.</p>
+      </div>
+      <div className="compra-fija">
+        <span className="precio">{gs(e.precio)}</span>
+        <BotonAgregar compacto item={{ id: e.id, slug: e.slug, titulo: e.titulo, precio: e.precio, portada_url: e.portada_url }} />
       </div>
     </div>
   );

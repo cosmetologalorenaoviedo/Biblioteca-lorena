@@ -26,9 +26,11 @@ export default async function Inicio() {
               <Link href="#autora" className="btn sec">Conocer a la autora</Link>
             </div>
           </div>
-          <div className="hero-libros" aria-hidden>
-            {tapa.slice(0, 2).map((e) => (<div className="p" key={e.id}><Portada e={e} /></div>))}
-          </div>
+          {tapa.length > 0 && (
+            <div className="hero-libros" aria-hidden>
+              {tapa.slice(0, 2).map((e) => (<div className="p" key={e.id}><Portada e={e} /></div>))}
+            </div>
+          )}
         </div>
       </section>
 
