@@ -4,6 +4,7 @@ import Cabecera from "@/components/Cabecera";
 import Pie from "@/components/Pie";
 import { CarritoProvider } from "@/components/Carrito";
 import { SITIO } from "@/lib/formato";
+import SesionDesdeEnlace from "@/components/SesionDesdeEnlace";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <CarritoProvider>
+          <SesionDesdeEnlace />
           <Cabecera />
           <main>{children}</main>
           <Pie />

@@ -1,10 +1,13 @@
 "use client";
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { createClient } from "@supabase/supabase-js";
 import { navegador } from "@/lib/supabase-browser";
 
 function Formulario() {
-  const volver = useSearchParams().get("volver") || "/mis-ebooks";
+  const params = useSearchParams();
+  const volver = params.get("volver") || "/mis-ebooks";
+  const errorEnlace = params.get("error") === "enlace";
   const [email, setEmail] = useState("");
   const [codigo, setCodigo] = useState("");
   const [paso, setPaso] = useState<"email" | "codigo">("email");
@@ -14,7 +17,15 @@ function Formulario() {
 
   async function pedirCodigo(e: React.FormEvent) {
     e.preventDefault(); setCargando(true); setMsg("");
-    const { error } = await sb.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } });
+    try { localStorage.setItem("lo-volver", volver); } catch { /* sin almacenamiento */ }
+    // Envío con flujo "implicit": el enlace del correo funciona en cualquier navegador o celular.
+    const envio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { error } = await envio.auth.signInWithOtp({
+      email: email.trim().toLowerCase(),
+      options: { shouldCreateUser: true, emailRedirectTo: window.location.origin },
+    });
     setCargando(false);
     if (error) setMsg("No pudimos enviar el código. Revisá el correo e intentá de nuevo.");
     else setPaso("codigo");
@@ -32,7 +43,8 @@ function Formulario() {
       <div className="contenedor" style={{ maxWidth: 460 }}>
         <p className="eyebrow">Acceso privado</p>
         <h1 style={{ fontSize: "2.4rem" }}>Ingresar</h1>
-        <p>Sin contraseñas: te enviamos un código a tu correo. Usá el mismo correo con el que compraste.</p>
+        <p>Sin contraseñas: te enviamos un correo para entrar. Usá el mismo correo con el que compraste.</p>
+        {errorEnlace && <p className="aviso error">Ese enlace ya se usó o venció. Pedí uno nuevo.</p>}
         {paso === "email" ? (
           <form className="panel" onSubmit={pedirCodigo}>
             <label style={{ marginTop: 0 }}>Correo electrónico</label>
@@ -41,7 +53,7 @@ function Formulario() {
           </form>
         ) : (
           <form className="panel" onSubmit={verificar}>
-            <p style={{ marginTop: 0 }}>Escribí el código que llegó a <b>{email}</b> (revisá también Spam/Promociones).</p>
+            <p style={{ marginTop: 0 }}>Te enviamos un correo a <b>{email}</b> (revisá también Spam/Promociones). <b>Tocá el enlace del correo</b> o, si trae un código, escribilo acá:</p>
             <input inputMode="numeric" autoComplete="one-time-code" required value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Código de 6 dígitos" style={{ letterSpacing: ".3em", fontSize: "1.2rem", textAlign: "center" }} />
             <button className="btn ancho" style={{ marginTop: 16 }} disabled={cargando}>{cargando ? "Verificando…" : "Ingresar"}</button>
             <button type="button" className="btn sec ancho" style={{ marginTop: 8 }} onClick={() => setPaso("email")}>Usar otro correo</button>
