@@ -15,7 +15,7 @@ const IcoBolsa = () => (
 
 export default function Cabecera() {
   const { items } = useCarrito();
-  const ruta = usePathname();
+  const ruta = usePathname() || "/";
   const actual = (p: string) => (ruta === p || ruta.startsWith(p + "/") ? "page" : undefined);
   return (
     <header className="cab">

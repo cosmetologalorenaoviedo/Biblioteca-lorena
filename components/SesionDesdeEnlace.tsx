@@ -20,11 +20,17 @@ export default function SesionDesdeEnlace() {
     try { destino = localStorage.getItem("lo-volver") || destino; localStorage.removeItem("lo-volver"); } catch { /* sin almacenamiento */ }
 
     (async () => {
-      const { error } = access_token && refresh_token
-        ? await sb.auth.setSession({ access_token, refresh_token })
-        : await sb.auth.exchangeCodeForSession(code!);
-      if (!error) window.location.replace(destino);
-      else window.location.replace("/ingresar?error=enlace");
+      try {
+        const { error } = access_token && refresh_token
+          ? await sb.auth.setSession({ access_token, refresh_token })
+          : await sb.auth.exchangeCodeForSession(code!);
+        // Aunque el navegador ya haya tomado la sesión por su cuenta, comprobamos que exista.
+        const { data } = await sb.auth.getSession();
+        window.location.replace(!error || data.session ? destino : "/ingresar?error=enlace");
+      } catch {
+        const { data } = await sb.auth.getSession().catch(() => ({ data: { session: null } }));
+        window.location.replace(data.session ? destino : "/ingresar?error=enlace");
+      }
     })();
   }, []);
   return null;
