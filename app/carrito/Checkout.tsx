@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useCarrito } from "@/components/Carrito";
 import { gs } from "@/lib/formato";
 
-export default function Checkout({ pagoparActivo }: { pagoparActivo: boolean }) {
+export default function Checkout({ pagoparActivo, usuario }: { pagoparActivo: boolean; usuario: { email: string; nombre: string } | null }) {
   const { items, quitar, total, vaciar } = useCarrito();
   const [metodo, setMetodo] = useState<"pagopar" | "transferencia">(pagoparActivo ? "pagopar" : "transferencia");
   const [enviando, setEnviando] = useState(false);
@@ -70,12 +70,22 @@ export default function Checkout({ pagoparActivo }: { pagoparActivo: boolean }) 
           </div>
         </div>
 
+        {!usuario ? (
+          <div className="panel" style={{ textAlign: "center" }}>
+            <h3 style={{ marginTop: 0 }}>Para comprar, ingresá a tu cuenta</h3>
+            <p style={{ color: "var(--suave)" }}>Tu cuenta guarda tus ebooks para que los leas cuando quieras. Crearla lleva un minuto.</p>
+            <div style={{ display: "grid", gap: 10 }}>
+              <Link href="/registro?volver=/carrito" className="btn ancho">Crear mi cuenta</Link>
+              <Link href="/ingresar?volver=/carrito" className="btn sec ancho">Ya tengo cuenta · Ingresar</Link>
+            </div>
+          </div>
+        ) : (
         <form className="panel" onSubmit={confirmar}>
           <h3>Tus datos</h3>
           <p style={{ fontSize: ".9rem", color: "var(--suave)", marginBottom: 0 }}>Con este correo vas a ingresar a tus ebooks. Tus datos se imprimen en tu copia como licencia personal.</p>
-          <label>Nombre y apellido</label><input name="nombre" required autoComplete="name" />
+          <label>Nombre y apellido</label><input name="nombre" required autoComplete="name" defaultValue={usuario.nombre} />
           <div className="dos">
-            <div><label>Correo electrónico</label><input name="email" type="email" required autoComplete="email" /></div>
+            <div><label>Correo de tu cuenta</label><input name="email" type="email" value={usuario.email} readOnly style={{ background: "var(--marfil)" }} /></div>
             <div><label>Celular</label><input name="telefono" type="tel" required placeholder="09xx xxx xxx" autoComplete="tel" /></div>
             <div><label>Cédula de identidad</label><input name="documento" required inputMode="numeric" /></div>
             <div><label>RUC (opcional, para factura)</label><input name="ruc" /></div>
@@ -99,6 +109,7 @@ export default function Checkout({ pagoparActivo }: { pagoparActivo: boolean }) 
           </button>
           <p style={{ textAlign: "center", fontSize: ".8rem", color: "var(--suave)", margin: "12px 0 0" }}>Tus datos se usan solo para tu pedido y tu licencia personal.</p>
         </form>
+        )}
       </div>
     </section>
   );

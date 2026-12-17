@@ -26,7 +26,8 @@ export default async function MisEbooks() {
         <div className="cabecera-sec">
           <div><p className="eyebrow">{u.email}</p><h1 style={{ fontSize: "clamp(2rem,5vw,2.8rem)" }}>Mis ebooks</h1></div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {esAdminEmail(u.email) && <Link href="/admin" className="btn chico">Ir al panel</Link>}
+            {esAdminEmail(u.email) && <Link href="/admin" className="btn chico oro">Ir al panel</Link>}
+            <Link href="/cuenta" className="btn sec chico">Mi cuenta</Link>
             <Salir />
           </div>
         </div>

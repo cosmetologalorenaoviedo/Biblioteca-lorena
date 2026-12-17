@@ -17,4 +17,4 @@ export async function middleware(req: NextRequest) {
   await sb.auth.getUser();
   return res;
 }
-export const config = { matcher: ["/mis-ebooks/:path*", "/leer/:path*", "/admin/:path*", "/api/leer/:path*", "/api/descarga/:path*", "/api/admin/:path*", "/ingresar"] };
+export const config = { matcher: ["/mis-ebooks/:path*", "/leer/:path*", "/admin/:path*", "/api/leer/:path*", "/api/descarga/:path*", "/api/admin/:path*", "/ingresar", "/registro", "/cuenta/:path*", "/carrito", "/api/checkout"] };

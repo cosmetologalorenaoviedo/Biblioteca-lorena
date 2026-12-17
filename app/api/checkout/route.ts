@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/supabase";
 import { iniciarTransaccion, pagoparConfigurado } from "@/lib/pagopar";
+import { usuarioActual } from "@/lib/auth";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: Request) {
+  const u = await usuarioActual();
+  if (!u?.email) return NextResponse.json({ error: "Ingresá a tu cuenta para comprar" }, { status: 401 });
   const b = await req.json().catch(() => null);
-  const c = b?.comprador ?? {};
+  const c = { ...(b?.comprador ?? {}), email: u.email.toLowerCase() }; // el pedido siempre queda a nombre de la cuenta
   const ids: string[] = Array.isArray(b?.ebooks) ? [...new Set<string>(b.ebooks)].slice(0, 30) : [];
   const metodo = b?.metodo === "transferencia" ? "transferencia" : "pagopar";
 
