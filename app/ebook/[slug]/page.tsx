@@ -38,7 +38,7 @@ export default async function Detalle({ params }: { params: Promise<{ slug: stri
         {e.temario.length > 0 && (
           <><h3 style={{ marginTop: 28 }}>Temario completo</h3><ol className="temario">{e.temario.map((t, i) => <li key={i}>{t}</li>)}</ol></>
         )}
-        <p className="aviso" style={{ marginTop: 28 }}>Material de uso personal. Tu copia incluirá tu nombre y correo como licencia.</p>
+        <p className="aviso" style={{ marginTop: 28 }}>Material de uso personal. Si lo descargás, tu copia incluye tu nombre y correo como licencia.</p>
       </div>
       <div className="compra-fija">
         <span className="precio">{gs(e.precio)}</span>

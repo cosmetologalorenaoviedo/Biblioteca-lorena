@@ -51,7 +51,7 @@ export default async function MisEbooks() {
             ))}
           </div>
         )}
-        <p className="aviso" style={{ marginTop: 32 }}>Cada copia lleva tu nombre, cédula y correo como licencia personal. Por favor no la compartas.</p>
+        <p className="aviso" style={{ marginTop: 32 }}>Leé tus ebooks acá cuando quieras. Si lo descargás, el PDF lleva tu nombre, cédula y correo como licencia personal: por favor no lo compartas.</p>
       </div>
     </section>
   );

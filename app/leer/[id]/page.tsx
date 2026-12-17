@@ -11,5 +11,5 @@ export default async function Leer({ params }: { params: Promise<{ id: string }>
   const { data } = await db().from("accesos").select("id,ebooks(titulo)").eq("email", u.email!.toLowerCase()).eq("ebook_id", id).eq("activo", true).maybeSingle();
   if (!data) notFound();
   const titulo = (data.ebooks as unknown as { titulo: string }).titulo;
-  return <VisorPdf fuente={`/api/leer/${id}`} titulo={titulo} marca={`Licencia personal de ${u.email}`} />;
+  return <VisorPdf fuente={`/api/leer/${id}`} titulo={titulo} />;
 }
