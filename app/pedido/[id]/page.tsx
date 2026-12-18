@@ -32,7 +32,7 @@ export default async function PedidoPagina({ params }: { params: Promise<{ id: s
         </>)}
         {p.estado === "pendiente" && p.metodo === "transferencia" && (<>
           <h1 style={{ fontSize: "2.4rem" }}>Pedido recibido</h1>
-          <p>Transferí <b>{gs(p.total)}</b> a esta cuenta. Cuando verifiquemos el depósito, tus ebooks se habilitan y te avisamos por WhatsApp.</p>
+          <p>Transferí <b>{gs(p.total)}</b> a esta cuenta. Cuando verifiquemos el depósito, tus ebooks se habilitan. Mandanos el comprobante por WhatsApp y te avisamos por ahí; también podés revisar “Mis ebooks”.</p>
           <pre className="datos-banco">{a.datos_transferencia}</pre>
           <InformarTransferencia id={p.id} yaInformado={p.comprobante_ref} />
           {a.whatsapp && <a className="btn sec" style={{ marginTop: 12 }} target="_blank" rel="noopener" href={`https://wa.me/${a.whatsapp}?text=${encodeURIComponent(`Hola, envío el comprobante del pedido N° ${p.numero}`)}`}>Enviar comprobante por WhatsApp</a>}

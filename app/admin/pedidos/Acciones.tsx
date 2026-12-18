@@ -1,8 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-export default function Acciones({ p, whatsapp }: { p: { id: string; estado: string; metodo: string }; whatsapp?: string | null }) {
+export default function Acciones({ p, whatsapp, mensaje }: { p: { id: string; estado: string; metodo: string }; whatsapp?: string | null; mensaje?: string }) {
   const r = useRouter();
+  const [copiado, setCopiado] = useState(false);
+  const copiar = async () => { try { await navigator.clipboard.writeText(mensaje || ""); setCopiado(true); setTimeout(() => setCopiado(false), 2500); } catch { prompt("Copiá el mensaje:", mensaje || ""); } };
   const hacer = async (accion: string, pregunta: string) => {
     if (!confirm(pregunta)) return;
     const res = await fetch("/api/admin/pedidos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id, accion }) });
@@ -21,7 +24,7 @@ export default function Acciones({ p, whatsapp }: { p: { id: string; estado: str
       {p.estado === "pagado" && whatsapp && (
         <a className="btn oro chico" href={whatsapp} target="_blank" rel="noopener" style={{ background: "#1F7A4D", borderColor: "#1F7A4D" }}>Avisar por WhatsApp</a>
       )}
-      {p.estado === "pagado" && !whatsapp && <small>Sin celular válido para WhatsApp</small>}
+      {p.estado === "pagado" && mensaje && <button className="btn sec chico" onClick={copiar}>{copiado ? "Copiado ✓" : "Copiar mensaje"}</button>}
       {p.estado === "pagado" && <button className="btn sec chico" onClick={() => hacer("revocar", "¿Retirar el acceso de este pedido (por ejemplo, por reembolso)?")}>Retirar acceso</button>}
     </div>
   );

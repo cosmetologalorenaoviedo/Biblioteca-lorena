@@ -6,7 +6,8 @@ import { navegador } from "@/lib/supabase-browser";
 
 function Registro() {
   const volver = useSearchParams().get("volver") || "/biblioteca";
-  const [f, setF] = useState({ nombre: "", email: "", clave: "", clave2: "" });
+  const [f, setF] = useState({ email: "", clave: "" });
+  const [ver, setVer] = useState(false);
   const [paso, setPaso] = useState<"datos" | "confirmar">("datos");
   const [codigo, setCodigo] = useState("");
   const [msg, setMsg] = useState("");
@@ -17,12 +18,11 @@ function Registro() {
   async function crear(e: React.FormEvent) {
     e.preventDefault(); setMsg("");
     if (f.clave.length < 8) return setMsg("La contraseña debe tener al menos 8 caracteres.");
-    if (f.clave !== f.clave2) return setMsg("Las contraseñas no coinciden.");
     setCargando(true);
     try { localStorage.setItem("lo-volver", volver); } catch { /* sin almacenamiento */ }
     const { data, error } = await sb.auth.signUp({
       email: f.email.trim().toLowerCase(), password: f.clave,
-      options: { data: { nombre: f.nombre.trim() }, emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: window.location.origin },
     });
     setCargando(false);
     if (error) return setMsg(/registered|exists/i.test(error.message) ? "Ya existe una cuenta con ese correo. Ingresá o usá “Olvidé mi contraseña”." : "No pudimos crear la cuenta. Revisá los datos e intentá de nuevo.");
@@ -48,14 +48,11 @@ function Registro() {
         {paso === "datos" ? (
           <form className="panel" onSubmit={crear}>
             <p style={{ marginTop: 0, color: "var(--suave)", fontSize: ".92rem" }}>Con tu cuenta comprás y encontrás tus ebooks en cualquier momento.</p>
-            <label htmlFor="n">Nombre y apellido</label>
-            <input id="n" required value={f.nombre} onChange={cambiar("nombre")} autoComplete="name" />
             <label htmlFor="e">Correo electrónico</label>
             <input id="e" type="email" required value={f.email} onChange={cambiar("email")} autoComplete="email" />
-            <label htmlFor="c1">Contraseña (mínimo 8 caracteres)</label>
-            <input id="c1" type="password" required value={f.clave} onChange={cambiar("clave")} autoComplete="new-password" />
-            <label htmlFor="c2">Repetí la contraseña</label>
-            <input id="c2" type="password" required value={f.clave2} onChange={cambiar("clave2")} autoComplete="new-password" />
+            <label htmlFor="c1">Creá una contraseña (mínimo 8 caracteres)</label>
+            <input id="c1" type={ver ? "text" : "password"} required value={f.clave} onChange={cambiar("clave")} autoComplete="new-password" />
+            <label className="check" style={{ marginTop: 10 }}><input type="checkbox" checked={ver} onChange={(e) => setVer(e.target.checked)} /> Mostrar contraseña</label>
             <button className="btn ancho" style={{ marginTop: 22 }} disabled={cargando}>{cargando ? "Creando…" : "Crear cuenta"}</button>
           </form>
         ) : (

@@ -31,7 +31,8 @@ export function numeroWhatsApp(tel: string | null | undefined): string | null {
 
 /** Mensaje para avisar por WhatsApp que la compra fue aprobada. */
 export function mensajeAprobado(nombre: string, titulos: string[]): string {
-  const primer = (nombre || "").trim().split(/\s+/)[0] || "";
+  const limpio = (nombre || "").trim();
+  const primer = /[@\d]/.test(limpio) ? "" : limpio.split(/\s+/)[0] || "";
   const lista = titulos.map((t) => `📘 ${t}`).join("\n");
   return `¡Hola${primer ? " " + primer : ""}! 😊\n\nTu pago fue confirmado y ya tenés acceso a:\n${lista}\n\nPara leerlo o descargarlo, entrá acá:\n${SITIO}/mis-ebooks\n\nIniciá sesión con el mismo correo y contraseña que usaste al comprar. Si no recordás la contraseña, tocá "Olvidé mi contraseña".\n\n¡Gracias por tu compra! 💛\nLorena Oviedo`;
 }

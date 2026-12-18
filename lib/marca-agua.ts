@@ -7,8 +7,10 @@ const limpio = (t: string) => t.replace(/[^\x20-\x7E¡-ÿ]/g, "");
 export async function marcarCopia(pdf: Uint8Array, datos: { nombre: string; email: string; documento: string; pedido: number | string }) {
   const doc = await PDFDocument.load(pdf, { ignoreEncryption: true });
   const fuente = await doc.embedFont(StandardFonts.Helvetica);
-  const linea = limpio(`Licencia personal de ${datos.nombre} · CI ${datos.documento} · ${datos.email} · Pedido N° ${datos.pedido}`);
-  const diagonal = limpio(`${datos.nombre} · ${datos.email}`);
+  const quien = datos.nombre && datos.nombre !== datos.email ? `${datos.nombre} · ` : "";
+  const ci = datos.documento && datos.documento !== "-" ? `CI ${datos.documento} · ` : "";
+  const linea = limpio(`Licencia personal de ${quien}${ci}${datos.email} · Pedido N° ${datos.pedido}`);
+  const diagonal = limpio(`${quien}${datos.email}`);
   for (const p of doc.getPages()) {
     const { width, height } = p.getSize();
     const t = Math.max(6, Math.min(8, width / 80));

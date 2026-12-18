@@ -51,7 +51,7 @@ export default function Checkout({ pagoparActivo, usuario }: { pagoparActivo: bo
         <p className="eyebrow">Compra segura</p>
         <h1 className="titulo-pagina">Tu carrito</h1>
         <div className="pasos" aria-label="Pasos de la compra">
-          <span className="on"><b>1</b> Tus datos</span><span>·</span>
+          <span className="on"><b>1</b> Confirmar</span><span>·</span>
           <span><b>2</b> Pago</span><span>·</span>
           <span><b>3</b> Acceso a tus ebooks</span>
         </div>
@@ -81,18 +81,14 @@ export default function Checkout({ pagoparActivo, usuario }: { pagoparActivo: bo
           </div>
         ) : (
         <form className="panel" onSubmit={confirmar}>
-          <h3>Tus datos</h3>
-          <p style={{ fontSize: ".9rem", color: "var(--suave)", marginBottom: 0 }}>Con este correo vas a ingresar a tus ebooks. Tus datos se imprimen en tu copia como licencia personal.</p>
-          <label>Nombre y apellido</label><input name="nombre" required autoComplete="name" defaultValue={usuario.nombre} />
-          <div className="dos">
-            <div><label>Correo de tu cuenta</label><input name="email" type="email" value={usuario.email} readOnly style={{ background: "var(--marfil)" }} /></div>
-            <div><label>Celular</label><input name="telefono" type="tel" required placeholder="09xx xxx xxx" autoComplete="tel" /></div>
-            <div><label>Cédula de identidad</label><input name="documento" required inputMode="numeric" /></div>
-            <div><label>RUC (opcional, para factura)</label><input name="ruc" /></div>
-          </div>
-          <label>Razón social (opcional)</label><input name="razon_social" />
+          <p style={{ marginTop: 0, color: "var(--suave)", fontSize: ".92rem" }}>Comprando como <b style={{ color: "var(--cafe)", fontWeight: 500 }}>{usuario.email}</b>. Tus ebooks quedan guardados en esta cuenta.</p>
+          <details style={{ marginTop: 4 }}>
+            <summary style={{ cursor: "pointer", color: "var(--oro-texto)", fontSize: ".9rem", minHeight: 36, display: "flex", alignItems: "center" }}>¿Necesitás factura? (opcional)</summary>
+            <label>RUC</label><input name="ruc" />
+            <label>Razón social</label><input name="razon_social" />
+          </details>
 
-          <h3 style={{ marginTop: 28 }}>Método de pago</h3>
+          <h3 style={{ marginTop: 20 }}>Método de pago</h3>
           {pagoparActivo && (
           <label className={`metodo ${metodo === "pagopar" ? "sel" : ""}`}>
             <input type="radio" checked={metodo === "pagopar"} onChange={() => setMetodo("pagopar")} />
@@ -107,7 +103,7 @@ export default function Checkout({ pagoparActivo, usuario }: { pagoparActivo: bo
           <button className="btn ancho" style={{ marginTop: 24, minHeight: 54 }} disabled={enviando}>
             {enviando ? "Procesando…" : metodo === "pagopar" ? `Ir a pagar ${gs(total)}` : "Confirmar pedido"}
           </button>
-          <p style={{ textAlign: "center", fontSize: ".8rem", color: "var(--suave)", margin: "12px 0 0" }}>Tus datos se usan solo para tu pedido y tu licencia personal.</p>
+          <p style={{ textAlign: "center", fontSize: ".8rem", color: "var(--suave)", margin: "12px 0 0" }}>Tu correo se imprime en la copia descargada como licencia personal.</p>
         </form>
         )}
       </div>

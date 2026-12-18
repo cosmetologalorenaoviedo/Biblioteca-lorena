@@ -14,8 +14,8 @@ export async function POST(req: Request) {
   const metodo = b?.metodo === "transferencia" ? "transferencia" : "pagopar";
 
   if (!ids.length) return NextResponse.json({ error: "El carrito está vacío" }, { status: 400 });
-  if (!c.nombre || !EMAIL.test(c.email || "") || !c.telefono || !c.documento)
-    return NextResponse.json({ error: "Completá nombre, correo, celular y cédula" }, { status: 400 });
+  if (!EMAIL.test(c.email || "")) return NextResponse.json({ error: "Ingresá a tu cuenta para comprar" }, { status: 400 });
+  c.nombre = String(c.ruc && c.razon_social ? c.razon_social : (u.user_metadata?.nombre as string) || c.email).trim();
   if (metodo === "pagopar" && !pagoparConfigurado())
     return NextResponse.json({ error: "El pago con tarjeta todavía no está habilitado. Elegí transferencia." }, { status: 400 });
 
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const total = ebooks.reduce((s, e) => s + e.precio, 0);
 
   const { data: pedido, error } = await sb.from("pedidos").insert({
-    email: String(c.email).toLowerCase(), nombre: c.nombre, telefono: c.telefono, documento: c.documento,
+    email: String(c.email).toLowerCase(), nombre: c.nombre, telefono: null, documento: null,
     ruc: c.ruc || null, razon_social: c.razon_social || null, metodo, total, estado: "pendiente",
   }).select().single();
   if (error || !pedido) return NextResponse.json({ error: "No se pudo crear el pedido" }, { status: 500 });
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   if (metodo === "transferencia") return NextResponse.json({ redirigir: `/pedido/${pedido.id}` });
 
   try {
-    const t = await iniciarTransaccion(pedido.id, total, c, ebooks);
+    const t = await iniciarTransaccion(pedido.id, total, { ...c, telefono: "", documento: c.ruc || "" }, ebooks);
     await sb.from("pedidos").update({ pagopar_hash: t.hash, pagopar_numero: t.numero }).eq("id", pedido.id);
     return NextResponse.json({ redirigir: t.url });
   } catch (e) {
