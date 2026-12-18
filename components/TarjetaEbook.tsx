@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { gs } from "@/lib/formato";
 import type { Ebook } from "@/lib/tipos";
+import InsigniaEstado from "./InsigniaEstado";
 
 export function Portada({ e }: { e: Pick<Ebook, "portada_url" | "titulo"> }) {
   return e.portada_url ? (
@@ -17,6 +18,7 @@ export default function TarjetaEbook({ e }: { e: Ebook }) {
       <div className="tapa">
         <Portada e={e} />
         {e.nuevo && <span className="etiqueta">Nuevo</span>}
+        <InsigniaEstado id={e.id} />
       </div>
       <div className="cuerpo">
         {e.categorias?.nombre && <span className="cat">{e.categorias.nombre}</span>}

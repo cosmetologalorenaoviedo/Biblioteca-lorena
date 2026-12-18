@@ -6,6 +6,7 @@ import BotonDescarga from "./BotonDescarga";
 import Salir from "./Salir";
 import EstadoVacio from "@/components/EstadoVacio";
 import { esAdminEmail } from "@/lib/auth";
+import { estadosDe } from "@/lib/estados";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mis ebooks" };
@@ -18,6 +19,7 @@ export default async function MisEbooks() {
     .eq("email", u.email!.toLowerCase())
     .eq("activo", true)
     .order("created_at", { ascending: false });
+  const { pendientes } = await estadosDe(u.email!);
   const lista = (data ?? []) as unknown as { id: string; ebook_id: string; ebooks: { slug: string; titulo: string; portada_url: string | null; permitir_descarga: boolean } }[];
 
   return (
@@ -31,7 +33,25 @@ export default async function MisEbooks() {
             <Salir />
           </div>
         </div>
-        {!lista.length ? (
+        {pendientes.length > 0 && (
+          <div style={{ marginBottom: 32 }}>
+            <h2 style={{ fontSize: "1.5rem" }}>Esperando aprobación</h2>
+            <p style={{ color: "var(--suave)", fontSize: ".92rem", marginTop: 4 }}>Recibimos tu pedido. Apenas confirmemos el pago, estos ebooks se habilitan acá para leer y descargar.</p>
+            <div className="grilla">
+              {pendientes.map((p) => (
+                <div key={p.ebookId} className="tarjeta en-revision">
+                  <div className="tapa"><Portada e={{ portada_url: p.portada_url, titulo: p.titulo }} /><span className="etiqueta revision">Pago en revisión</span></div>
+                  <div className="cuerpo">
+                    <h3>{p.titulo}</h3>
+                    <Link href={`/pedido/${p.pedidoId}`} className="btn sec chico" style={{ marginTop: "auto" }}>Ver pedido N° {p.numero}</Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {lista.length > 0 && <h2 style={{ fontSize: "1.5rem", marginTop: 36 }}>Listos para leer</h2>}
+          </div>
+        )}
+        {!lista.length && pendientes.length ? null : !lista.length ? (
           <EstadoVacio
             titulo="Tu biblioteca personal está vacía"
             texto="Cuando se confirme tu compra, tus ebooks aparecen acá para leerlos o descargarlos. Si ya pagaste por transferencia, puede demorar hasta que verifiquemos el depósito."

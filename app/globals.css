@@ -268,3 +268,7 @@ textarea{min-height:110px;resize:vertical}
 .valores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:var(--e5);margin-top:var(--e3)}
 .valores div{border-top:1px solid var(--oro);padding-top:14px}
 .valores p{color:var(--suave);font-size:.95rem}
+
+.etiqueta.tuya{left:auto;right:10px;background:#1F5E3F;color:#fff}
+.etiqueta.revision{left:auto;right:10px;background:#FFF4DC;color:#7A5410}
+.tarjeta.en-revision .tapa img{filter:grayscale(.35);opacity:.85}
