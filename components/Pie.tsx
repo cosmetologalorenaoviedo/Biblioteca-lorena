@@ -12,7 +12,7 @@ export default async function Pie() {
           <p style={{ marginTop: 16, maxWidth: 380 }}>Ebooks de cosmetología y estética, escritos con base científica para profesionales y estudiantes.</p>
           <p className="licencia">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-            <span>Material de uso personal. Cada copia lleva el nombre, la cédula y el correo de su compradora.</span>
+            <span>Material de uso personal. Cada copia descargada lleva el correo de su compradora.</span>
           </p>
         </div>
         <div>
