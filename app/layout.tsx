@@ -5,6 +5,7 @@ import Pie from "@/components/Pie";
 import { CarritoProvider } from "@/components/Carrito";
 import { SITIO } from "@/lib/formato";
 import SesionDesdeEnlace from "@/components/SesionDesdeEnlace";
+import Contador from "@/components/Contador";
 
 export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Biblioteca LO", statusBarStyle: "default" },
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <CarritoProvider>
           <SesionDesdeEnlace />
+          <Contador />
           <Cabecera />
           <main>{children}</main>
           <Pie />
