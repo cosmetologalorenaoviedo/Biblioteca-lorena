@@ -7,6 +7,8 @@ import { SITIO } from "@/lib/formato";
 import SesionDesdeEnlace from "@/components/SesionDesdeEnlace";
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: "Biblioteca LO", statusBarStyle: "default" },
+  icons: { apple: "/apple-touch-icon.png", icon: "/icon-192.png" },
   metadataBase: new URL(SITIO),
   title: { default: "Lorena Oviedo – Biblioteca Digital", template: "%s · Lorena Oviedo" },
   description: "Ebooks de cosmetología y estética basados en ciencia. Por Lorena Oviedo, cosmetóloga y educadora.",

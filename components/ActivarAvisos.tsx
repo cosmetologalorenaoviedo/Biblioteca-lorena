@@ -8,12 +8,15 @@ function aBytes(b64: string) {
 }
 
 export default function ActivarAvisos() {
-  const [estado, setEstado] = useState<"cargando" | "no-soporta" | "bloqueado" | "apagado" | "activo">("cargando");
+  const [estado, setEstado] = useState<"cargando" | "ios" | "no-soporta" | "bloqueado" | "apagado" | "activo">("cargando");
   const [msg, setMsg] = useState("");
   const clave = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "";
 
   useEffect(() => {
     (async () => {
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const instalada = window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+      if (ios && !instalada) return setEstado("ios");
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !clave) return setEstado("no-soporta");
       if (Notification.permission === "denied") return setEstado("bloqueado");
       const reg = await navigator.serviceWorker.getRegistration("/sw-avisos.js");
@@ -49,7 +52,8 @@ export default function ActivarAvisos() {
         {estado === "activo" && <>🔔 <b style={{ fontWeight: 500 }}>Avisos activados en este celular.</b> Cada compra nueva te llega como notificación.</>}
         {estado === "apagado" && <>🔔 <b style={{ fontWeight: 500 }}>Recibí un aviso en este celular</b> cada vez que alguien compra un ebook.</>}
         {estado === "bloqueado" && <>Las notificaciones están bloqueadas para esta página. Activalas en Chrome: candado junto a la dirección → Permisos → Notificaciones → Permitir.</>}
-        {estado === "no-soporta" && <>Este navegador no admite avisos. Abrí el panel en Chrome desde tu celular.</>}
+        {estado === "ios" && <>🔔 <b style={{ fontWeight: 500 }}>En iPhone, los avisos funcionan desde el ícono de la tienda en tu pantalla de inicio.</b><br />1. Abrí esta página en <b style={{ fontWeight: 500 }}>Safari</b>. 2. Tocá <b style={{ fontWeight: 500 }}>Compartir</b> (el cuadrado con la flecha) → <b style={{ fontWeight: 500 }}>Agregar a inicio</b>. 3. Abrí la tienda desde ese ícono, entrá a Ventas y pagos y tocá <b style={{ fontWeight: 500 }}>Activar avisos</b>.</>}
+        {estado === "no-soporta" && <>Este navegador no admite avisos. En iPhone actualizá a iOS 16.4 o más nuevo; en Android usá Chrome.</>}
         {msg && <><br /><small>{msg}</small></>}
       </span>
       {estado === "apagado" && <button className="btn chico" onClick={activar}>Activar avisos</button>}
