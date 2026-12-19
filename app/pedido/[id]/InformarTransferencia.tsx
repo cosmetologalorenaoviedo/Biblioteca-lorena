@@ -2,17 +2,19 @@
 import { useState } from "react";
 
 export default function InformarTransferencia({ id, yaInformado }: { id: string; yaInformado: string | null }) {
-  const [ref, setRef] = useState(yaInformado || "");
   const [ok, setOk] = useState(Boolean(yaInformado));
+  const [env, setEnv] = useState(false);
   async function enviar() {
-    const r = await fetch(`/api/pedido/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ comprobante_ref: ref }) });
+    setEnv(true);
+    const r = await fetch(`/api/pedido/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    setEnv(false);
     if (r.ok) setOk(true);
   }
+  if (ok)
+    return <p className="aviso ok" style={{ marginTop: 16 }} role="status">✓ Listo, ya le avisamos a Lorena. Apenas vea tu pago, tu ebook aparece en “Mis ebooks”. No hace falta que mandes comprobante.</p>;
   return (
-    <div className="panel" style={{ marginTop: 16 }}>
-      <label style={{ marginTop: 0 }}>N° de comprobante o referencia de tu transferencia</label>
-      <input value={ref} onChange={(e) => { setRef(e.target.value); setOk(false); }} />
-      <button className="btn chico" style={{ marginTop: 12 }} onClick={enviar} disabled={!ref || ok}>{ok ? "Recibido ✓" : "Informar transferencia"}</button>
-    </div>
+    <button className="btn" style={{ marginTop: 16, width: "100%" }} onClick={enviar} disabled={env}>
+      {env ? "Avisando…" : "Ya transferí ✓"}
+    </button>
   );
 }

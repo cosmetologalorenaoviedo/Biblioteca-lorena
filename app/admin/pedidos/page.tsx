@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/supabase";
 import { fecha, gs, numeroWhatsApp, mensajeAprobado } from "@/lib/formato";
 import type { Pedido } from "@/lib/tipos";
+import ActivarAvisos from "@/components/ActivarAvisos";
 import Acciones from "./Acciones";
 
 const ESTADOS = ["todos", "pendiente", "pagado", "cancelado", "reversado"];
@@ -15,8 +16,9 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
   return (
     <>
       <h1 style={{ fontSize: "2.2rem" }}>Ventas y pagos</h1>
+      <ActivarAvisos />
       <div className="chips">{ESTADOS.map((e) => <Link key={e} href={`/admin/pedidos?estado=${e}`} className={`chip ${estado === e ? "activo" : ""}`}>{e[0].toUpperCase() + e.slice(1)}</Link>)}</div>
-      <p className="aviso" style={{ marginBottom: 16 }}>Los pagos con <b>Pagopar</b> se aprueban solos cuando la pasarela los confirma. Las <b>transferencias</b> se aprueban acá, únicamente después de ver el dinero acreditado en tu cuenta. Después de aprobar, tocá <b>Avisar por WhatsApp</b> y elegí el chat de la persona que te mandó el comprobante, o <b>Copiar mensaje</b> para pegarlo donde quieras.</p>
+      <p className="aviso" style={{ marginBottom: 16 }}>Los pagos con <b>Pagopar</b> se aprueban solos cuando la pasarela los confirma. Las <b>transferencias</b> se aprueban acá, únicamente después de ver el dinero acreditado en tu cuenta. Apenas aprobás, el ebook le aparece a la compradora en “Mis ebooks”. Si querés avisarle igual, usá <b>Avisar por WhatsApp</b> o <b>Copiar mensaje</b>.</p>
       <div className="scroll-x">
         <table className="tabla">
           <thead><tr><th>N°</th><th>Fecha</th><th>Compradora</th><th>Ebooks</th><th>Total</th><th>Método</th><th>Estado</th><th></th></tr></thead>
@@ -28,7 +30,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
                 <td>{p.nombre}<br /><small>{p.email}{p.telefono ? ` · ${p.telefono}` : ""}{p.documento ? <><br />CI {p.documento}</> : null}{p.ruc ? <><br />RUC {p.ruc}</> : null}</small></td>
                 <td style={{ fontSize: ".85rem" }}>{p.pedido_items.map((i) => i.titulo).join(", ")}</td>
                 <td style={{ whiteSpace: "nowrap" }}>{gs(p.total)}</td>
-                <td>{p.metodo === "pagopar" ? `Pagopar${p.forma_pago ? ` · ${p.forma_pago}` : ""}` : "Transferencia"}{p.comprobante_ref && <><br /><small>Ref: {p.comprobante_ref}</small></>}</td>
+                <td>{p.metodo === "pagopar" ? `Pagopar${p.forma_pago ? ` · ${p.forma_pago}` : ""}` : "Transferencia"}{p.comprobante_ref && <><br /><small>✓ {p.comprobante_ref}</small></>}</td>
                 <td><span className={`estado ${p.estado}`}>{p.estado}</span>{p.verificado_por && <><br /><small>por {p.verificado_por}</small></>}</td>
                 <td>{(() => { const m = mensajeAprobado(p.nombre, p.pedido_items.map((i) => i.titulo)); const n = numeroWhatsApp(p.telefono); return <Acciones p={{ id: p.id, estado: p.estado, metodo: p.metodo }} mensaje={m} whatsapp={n ? `https://wa.me/${n}?text=${encodeURIComponent(m)}` : `https://wa.me/?text=${encodeURIComponent(m)}`} />; })()}</td>
               </tr>

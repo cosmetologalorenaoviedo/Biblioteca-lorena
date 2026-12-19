@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { avisarAdmin } from "@/lib/avisos";
 import { db } from "@/lib/supabase";
 import { iniciarTransaccion, pagoparConfigurado } from "@/lib/pagopar";
 import { usuarioActual } from "@/lib/auth";
@@ -33,7 +34,13 @@ export async function POST(req: Request) {
 
   await sb.from("pedido_items").insert(ebooks.map((e) => ({ pedido_id: pedido.id, ebook_id: e.id, titulo: e.titulo, precio: e.precio })));
 
-  if (metodo === "transferencia") return NextResponse.json({ redirigir: `/pedido/${pedido.id}` });
+  if (metodo === "transferencia") {
+    await Promise.race([
+      avisarAdmin(`🛍️ Nueva compra · Pedido N° ${pedido.numero}`, `${ebooks.map((e) => e.titulo).join(", ")} · Gs. ${Number(total).toLocaleString("es-PY")} · ${String(c.email).toLowerCase()}. Revisá tu banco y aprobá.`),
+      new Promise((r) => setTimeout(r, 4000)),
+    ]);
+    return NextResponse.json({ redirigir: `/pedido/${pedido.id}` });
+  }
 
   try {
     const t = await iniciarTransaccion(pedido.id, total, { ...c, telefono: "", documento: c.ruc || "" }, ebooks);

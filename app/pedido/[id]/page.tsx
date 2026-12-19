@@ -32,10 +32,10 @@ export default async function PedidoPagina({ params }: { params: Promise<{ id: s
         </>)}
         {p.estado === "pendiente" && p.metodo === "transferencia" && (<>
           <h1 style={{ fontSize: "2.4rem" }}>Pedido recibido</h1>
-          <p>Transferí <b>{gs(p.total)}</b> a esta cuenta. Cuando verifiquemos el depósito, tus ebooks se habilitan. Mandanos el comprobante por WhatsApp y te avisamos por ahí; también podés revisar “Mis ebooks”.</p>
+          <p>Transferí <b>{gs(p.total)}</b> a esta cuenta. Cuando termines, tocá <b>Ya transferí</b>: me llega el aviso al instante y, apenas veo el pago, tu ebook aparece en “Mis ebooks”.</p>
           <pre className="datos-banco">{a.datos_transferencia}</pre>
           <InformarTransferencia id={p.id} yaInformado={p.comprobante_ref} />
-          {a.whatsapp && <a className="btn sec" style={{ marginTop: 12 }} target="_blank" rel="noopener" href={`https://wa.me/${a.whatsapp}?text=${encodeURIComponent(`Hola, envío el comprobante del pedido N° ${p.numero}`)}`}>Enviar comprobante por WhatsApp</a>}
+          {a.whatsapp && <p style={{ marginTop: 14, fontSize: ".9rem", color: "var(--suave)" }}>¿Alguna duda? <a target="_blank" rel="noopener" style={{ color: "var(--oro-texto)" }} href={`https://wa.me/${a.whatsapp}?text=${encodeURIComponent(`Hola, tengo una consulta sobre el pedido N° ${p.numero}`)}`}>Escribime por WhatsApp</a></p>}
         </>)}
         {(p.estado === "cancelado" || p.estado === "reversado") && (<>
           <h1 style={{ fontSize: "2.4rem" }}>Pedido {p.estado}</h1>
